@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game of Earth — Board Game Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Prompt:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-weather="clean" data-season="spring">
+  <div class="atmosphere-overlay" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-globe" aria-hidden="true">🌍</div>
+        <div>
+          <h1 class="brand-title">Game of Earth</h1>
+          <div class="brand-sub">Board Game Edition • บริหารเมืองฝ่าวิกฤตภูมิอากาศ</div>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <div class="leader-pill" id="leader-pill" style="display:none;" title="ประธานาธิบดีและคุณสมบัติเริ่มต้น">
+          <span id="leader-icon">🏛️</span>
+          <span id="leader-label">ยังไม่ได้เลือก</span>
+        </div>
+        <div class="round-pill" id="round-pill">
+          <span>📅 เวลา:</span>
+          <strong id="round-display">เตรียมตั้งรัฐบาล</strong>
+        </div>
+        <div class="season-pill season-spring" id="season-pill" title="ฤดูกาลของโลก (4 ฤดูๆ ละ 3 เดือน) • เปลี่ยนฤดูรับ +1 Eco Token">
+          <span id="season-icon">🌸</span>
+          <span id="season-label">ฤดูใบไม้ผลิ</span>
+        </div>
+        <div class="city-level-pill" id="city-level-pill" title="ระดับขนาดเมืองและ Tier ตึกที่ปลดล็อก">
+          <span id="city-level-icon">🌱</span>
+          <span id="city-level-label">จุดเริ่มต้น • Tier 1</span>
+        </div>
+        <div class="weather-pill" id="weather-pill" title="สภาพบรรยากาศโลกตามระดับ CO2">
+          <span id="weather-icon">☀️</span>
+          <span id="weather-label">ท้องฟ้าแจ่มใส</span>
+        </div>
+        <div class="eco-token-pill" id="eco-token-pill" title="Eco Token: ได้รับจากการทำ Milestone (เปลี่ยนฤดูทุก 3 เดือน, ระดับเมืองเพิ่มขึ้น, ปลดล็อกเทคโนโลยี) • ใช้เปิดการ์ดที่ปรึกษาเพิ่ม 1 ใบ (เลือก 1 จาก 2)">
+          <span>🪙 Eco:</span>
+          <strong id="eco-token-count">0</strong>
+        </div>
+        <div class="hint-token-pill" id="hint-token-pill" title="Hint Token: ได้รับ 1 ชิ้นทุกๆ การเลือกที่ปรึกษา 2 คน • ใช้ดูแนวโน้มเพิ่ม/ลดของแต่ละตัวเลือกบนการ์ดที่ปรึกษา (รอบที่ใช้ Token จะไม่นับสะสม)">
+          <span>🔍 Hint:</span>
+          <strong id="hint-token-count">0</strong>
+          <span class="hint-token-prog" id="hint-token-progress">(0/2)</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="btn btn-ghost" id="btn-open-guide" type="button">📖 คู่มือ</button>
+        <button class="btn btn-ghost" id="btn-finish-game" type="button">📊 สรุปผล</button>
+        <button class="btn btn-primary" id="btn-open-preset" type="button">🎲 เริ่มเกมใหม่</button>
+      </div>
+    </header>
+
+    <!-- Core 3 Stats Dashboard -->
+    <section class="stats-grid" aria-label="ตัวแปรหลักของโลก">
+      <!-- 1. Population -->
+      <article class="stat-card">
+        <div class="stat-header">
+          <span class="stat-label">👥 ประชากร (Population)</span>
+          <span class="badge badge-green" id="growth-badge">เกิดสุทธิ +56 คน/รอบ</span>
+        </div>
+        <div class="stat-value-row">
+          <div class="stat-value" id="stat-pop">1</div>
+          <span class="badge badge-slate" id="housing-ratio-badge">ความจุ 0 / 0</span>
+        </div>
+        <div class="meter-track" title="สัดส่วนประชากรต่อความจุที่อยู่อาศัย">
+          <div class="meter-fill" id="housing-meter" style="width: 0%; background: #10b981;"></div>
+        </div>
+        <div class="stat-sub" id="growth-breakdown">
+          <span>ฐาน +56 คน/รอบ</span>
+          <span>แพ้เมื่อเหลือ 0</span>
+        </div>
+      </article>
+
+      <!-- 2. Funds -->
+      <article class="stat-card">
+        <div class="stat-header">
+          <span class="stat-label">💰 เงินทุน (Funds)</span>
+          <span class="badge badge-amber" id="income-badge">รายได้ +$0/รอบ</span>
+        </div>
+        <div class="stat-value-row">
+          <div class="stat-value" id="stat-funds">$500</div>
+        </div>
+        <div class="meter-track" title="ระดับเงินทุนสำรอง">
+          <div class="meter-fill" id="funds-meter" style="width: 25%; background: #f59e0b;"></div>
+        </div>
+        <div class="stat-sub">
+          <span id="funds-hint">ใช้สร้างตึก Eco และอนุมัตินโยบาย</span>
+          <span id="funds-bankrupt-hint">ล้มละลายเมื่อ &lt; $0</span>
+        </div>
+        <div id="emergency-loan-bar" class="loan-status-bar" style="display:none;"></div>
+      </article>
+
+      <!-- 3. CO2 Level -->
+      <article class="stat-card">
+        <div class="stat-header">
+          <span class="stat-label">🌫️ ก๊าซคาร์บอน (CO2 Level)</span>
+          <span class="badge badge-slate" id="co2-rate-badge">+0 /รอบ</span>
+        </div>
+        <div class="stat-value-row">
+          <div class="stat-value" id="stat-co2">1,000</div>
+          <span class="badge badge-green" id="co2-status-badge">ปกติ</span>
+        </div>
+        <div class="meter-track" title="ขีดจำกัดวิกฤต 15,000 (-5/+3 ทุก 500), 25,000 (-10/+6 ทุก 500) และจุดเปลี่ยนวิกฤต 27,000 CO2 (-100 ถาวร และ -15/+10 ทุก 500)">
+          <div class="meter-fill" id="co2-meter" style="width: 2%; background: #10b981;"></div>
+          <div class="meter-marker" style="left: 42.86%;" title="ขั้น 2: 15,000 CO2 (ทุกๆ +500 ลด 5 / -500 เพิ่ม 3)"></div>
+          <div class="meter-marker" style="left: 71.4%;" title="ขั้น 3: 25,000 CO2 (ทุกๆ +500 ลด 10 / -500 เพิ่ม 6)"></div>
+          <div class="meter-marker meter-marker-danger" style="left: 77.14%;" title="ขั้น 4: จุดวิกฤต 27,000 CO2 (-100 คน/รอบ ถาวร และทุกๆ +500 ลด 15 / -500 เพิ่ม 10)"></div>
+        </div>
+        <div class="co2-legend">
+          <span>0</span>
+          <span>15k (-5/+3)</span>
+          <span>25k (-10/+6)</span>
+          <span style="color:#dc2626; font-weight:700;">27k (-100 / -15,+10)</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- Main Two-Column Board -->
+    <main class="main-layout">
+      <!-- Left Column: City Grid -->
+      <section class="panel" aria-label="กระดานเมือง">
+        <div class="panel-header">
+          <h2 class="panel-title">🗺️ กระดานเมือง (City Grid)</h2>
+          <div id="building-count-pills" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+        </div>
+
+        <div class="board-banner" id="board-banner">
+          <span id="board-banner-text">เลือกประเภทตึกทางด้านขวาก่อน แล้วคลิกช่องว่างบนกระดานเพื่อก่อตั้งตึกหลังแรก</span>
+        </div>
+
+        <div class="city-board-frame">
+          <div class="city-grid" id="city-grid"></div>
+        </div>
+
+        <div class="city-footer">
+          <div class="city-summary-row" id="city-summary-row"></div>
+          <div class="tech-bar" id="tech-bar"></div>
+        </div>
+      </section>
+
+      <!-- Right Column: Phase Control & Activity Log -->
+      <section class="panel" aria-label="แผงควบคุมการเล่น">
+        <div class="panel-header">
+          <h2 class="panel-title">🎯 ลำดับขั้นตอนประจำรอบ</h2>
+          <span class="badge badge-slate" id="preset-badge">มาตรฐาน (ไม่จำกัดรอบ)</span>
+        </div>
+
+        <div class="phase-stepper" id="phase-stepper">
+          <div class="phase-step" data-step="1">1. เหตุการณ์</div>
+          <div class="phase-step" data-step="2">2. ที่อยู่อาศัย</div>
+          <div class="phase-step" data-step="3">3. ที่ปรึกษา</div>
+          <div class="phase-step" data-step="4">4. นโยบาย</div>
+        </div>
+
+        <div class="phase-nav-bar" id="phase-nav-bar" style="display:none;"></div>
+
+        <div class="stage-box" id="action-stage"></div>
+
+        <div class="log-panel">
+          <div class="panel-header" style="margin-bottom:8px;">
+            <h3 class="panel-title" style="font-size:0.92rem;">📜 บันทึกประวัติศาสตร์เมือง</h3>
+          </div>
+          <div class="log-list" id="log-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Fade Modal: Pre-Game Government Setup (President, Trait, Starting Policy) -->
+  <div class="modal-backdrop" id="pregame-modal" role="dialog" aria-modal="true" aria-labelledby="pregame-modal-title">
+    <div class="modal-card modal-xl" id="pregame-modal-card">
+      <div id="pregame-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- Fade Modal: Building Selection (Mandatory & Optional) -->
+  <div class="modal-backdrop" id="build-modal" role="dialog" aria-modal="true" aria-labelledby="build-modal-title">
+    <div class="modal-card modal-wide" id="build-modal-card">
+      <div id="build-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- Fade Modal: Rules & Guide -->
+  <div class="modal-backdrop" id="guide-modal" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h2 id="guide-modal-title">📖 คู่มือการเล่น Game of Earth (Board Game Edition)</h2>
+        <button class="modal-close" id="btn-close-guide" type="button" aria-label="ปิด">✕</button>
+      </div>
+      <div class="guide-section">
+        <h4>🎯 เป้าหมายและเงื่อนไขจบเกม</h4>
+        <ul>
+          <li><strong>เล่นไม่จำกัดรอบ:</strong> อยู่รอดและขยายเมืองไปได้เรื่อยๆ ไม่จำกัดรอบ สามารถกดปุ่ม <strong>“📊 สรุปผล”</strong> ด้านบนเพื่อดูเวลาที่ทำได้ ประชากรสูงสุด ระดับเมือง และกราฟประวัติศาสตร์ได้ทุกเมื่อ</li>
+          <li><strong>จบเกมทันที:</strong> ประชากรลดเหลือ <strong>0 (สูญพันธุ์)</strong> หรือเงินทุนติดลบ <strong>&lt; $0 (ล้มละลาย)</strong> — <em>หากยังไม่มีหนี้ค้างอยู่ ธนาคารกลางโลกจะยื่นข้อเสนอ <strong>🏦 เงินกู้ฉุกเฉิน +$2,000</strong> (ดอกเบี้ยคงที่ -$200/เดือน • กู้ได้สูงสุด 2 ครั้งต่อเกม) ให้เลือกกู้เพื่อกู้วิกฤต และสามารถกดชำระหนี้คืนเองได้ทุกเมื่อเมื่อมีเงินครบ $2,000</em></li>
+        </ul>
+      </div>
+      <div class="guide-section">
+        <h4>🔄 ลำดับการเล่นในแต่ละรอบ</h4>
+        <ul>
+          <li><strong>เฟสเตรียมตั้งรัฐบาล (Pre-Game):</strong> เลือก <strong>ประธานาธิบดี 1 คน</strong> (Alice / Babara / Clome / Daren แต่ละคนมีความสามารถพิเศษเฉพาะตัว), <strong>คุณสมบัติเริ่มต้น 1 อย่าง</strong> (จาก 6 อย่าง) และ<strong>นโยบายเริ่มต้นฟรี 1 ใบ</strong> (จาก 6 ใบ)</li>
+          <li><strong>เฟสก่อตั้งเมือง (Setup):</strong> เลือกประเภทตึก Tier 1 ที่ต้องการสร้างก่อน แล้วคลิกตำแหน่งว่างบนกระดาน 6×6 (<code>A1</code>–<code>F6</code>) เพื่อวางตึกหลังแรกทันที (และตึกโบนัสจากคุณสมบัติเริ่มต้นถ้ามี)</li>
+          <li><strong>เฟส 1 การ์ดเหตุการณ์:</strong> เปิดการ์ดเหตุการณ์ประจำรอบ คำนวณรายได้, CO2 จากตึกทั้งหมด และประชากรเกิดใหม่</li>
+          <li><strong>เฟส 2 ตรวจสอบที่อยู่อาศัย:</strong> หากประชากรเกินความจุรวม ระบบจะ<strong>ต่อเติมชั้นตึกเดิมที่ยังไม่เต็มให้อัตโนมัติ (ฟรี)</strong> ก่อน และหากยังไม่พอจึงบังคับสร้างตึกใหม่</li>
+          <li><strong>เฟส 3 ปรึกษาที่ปรึกษา:</strong> เลือกคุยกับ 1 ใน 3 ฝ่าย (นักลงทุน / ประชาชน / นักวิทยาศาสตร์ — ไม่สามารถเลือกซ้ำกับรอบที่แล้วได้) แล้วตัดสินใจอนุมัติหรือปฏิเสธ (สามารถใช้ <strong>1 🪙 Eco Token</strong> เพื่อเปิดการ์ดข้อเสนอเพิ่มอีก 1 ใบและเลือก 1 จาก 2 ใบได้)</li>
+          <li><strong>เฟส 4 นโยบาย (Policy Phase):</strong> เปิดการ์ดนโยบาย <strong>4 ใบ</strong> จากกองให้เลือกซื้อเข้ามือได้ <strong>1 ใบ</strong> ราคา <strong>$500 / $1,000 / $1,500</strong> ตาม Tier สูงสุดของตึกที่มี (ที่เหลือสับกลับเข้ากอง) จากนั้นจัดวาง/ยกเลิกนโยบายในช่องนโยบายได้ตามต้องการ (เริ่มต้น <strong>2 ช่อง</strong> → ปลดล็อกเป็น <strong>3 ช่อง</strong> เมื่อถึงชุมชนขนาดใหญ่ &gt; 400 คน → สูงสุด <strong>4 ช่อง</strong> เมื่อถึงเมืองขนาดใหญ่ &gt; 1,500 คน) การเปิดใช้งานนโยบายลงช่องจ่ายค่าเปิดใช้ตามการ์ด (ใบเริ่มต้น $0) นโยบายในช่องจะทำงานต่อเนื่องทุกรอบจนกว่าจะยกเลิกกลับขึ้นมือ</li>
+        </ul>
+      </div>
+      <div class="guide-section">
+        <h4>🌸 ระบบฤดูกาล (4 ฤดู) และ 🪙 Eco Token</h4>
+        <ul>
+          <li><strong>ฤดูกาลของโลก (4 ฤดูๆ ละ 3 เดือน):</strong> 🌸 ฤดูใบไม้ผลิ (ม.ค.–มี.ค.) → ☀️ ฤดูร้อน (เม.ย.–มิ.ย.) → 🍂 ฤดูใบไม้ร่วง (ก.ค.–ก.ย.) → ❄️ ฤดูหนาว (ต.ค.–ธ.ค.)</li>
+          <li><strong>การได้รับ Eco Token (Milestones):</strong> รับ <strong>+1 🪙</strong> ทุกครั้งที่<strong>เปลี่ยนฤดูกาล</strong> (ทุกๆ 3 เดือน), ทุกครั้งที่<strong>ระดับเมืองเพิ่มขึ้น</strong> (ครั้งแรกของแต่ละระดับ) และเมื่อ<strong>ปลดล็อกเทคโนโลยีถาวร</strong></li>
+          <li><strong>การใช้ Eco Token:</strong>
+            ใช้ <strong>1 🪙</strong> ในเฟสปรึกษาที่ปรึกษาเพื่อ<strong>เปิดการ์ดข้อเสนอเพิ่มอีก 1 ใบ</strong> แล้วเลือกดำเนินการ 1 จาก 2 ใบ
+          </li>
+        </ul>
+      </div>
+      <div class="guide-section">
+        <h4>🏗️ ระบบระดับเมือง, Tier ตึก และชั้นของตึก</h4>
+        <ul>
+          <li><strong>ระดับความใหญ่ของเมือง:</strong> ประชากร &gt; 1 <strong>หมู่บ้าน</strong> → &gt; 150 <strong>ชุมชนขนาดเล็ก</strong> (Tier 1) → &gt; 400 <strong>ชุมชนขนาดใหญ่</strong> → &gt; 800 <strong>เมืองขนาดเล็ก</strong> (Tier 2) → &gt; 1,500 <strong>เมืองขนาดใหญ่</strong> → &gt; 2,500 <strong>มหานคร</strong> (Tier 3)</li>
+          <li><strong>เพดานชั้นสูงสุดของตึกที่สร้างใหม่:</strong> Tier 1 (Eco 1 ชั้น / Industrial 2 ชั้น) • Tier 2 (Eco 6 ชั้น / Industrial 7 ชั้น) • Tier 3 (Eco 9 ชั้น / Industrial 10 ชั้น)</li>
+          <li><strong>ผลของชั้นตึก &amp; ราคา Eco:</strong> รายได้และ CO2 คิดต่อหลัง (การเพิ่มชั้นไม่เพิ่มโบนัสเงินและ CO2) ส่วน<strong>ความจุของตึกจะลดลง -20 คนในแต่ละชั้นที่เพิ่มขึ้น (ไม่ต่ำกว่า 10 คน/ชั้น)</strong> ราคาตึก Eco เริ่มตาม Tier: T1 เริ่ม <strong>$300</strong> (+$200/ครั้ง), T2 เริ่ม <strong>$1,000</strong> (+$300/ครั้ง), T3 เริ่ม <strong>$2,000</strong> (+$500/ครั้ง) โดยหากราคาปัจจุบันสูงกว่าฐาน Tier ใหม่แล้วจะใช้ราคาปัจจุบันต่อทันที</li>
+          <li><strong>การรื้อถอนตึก (กระดานคงที่ 6×6):</strong> ผังเมืองมีขนาดคงที่ 6×6 ช่อง (36 ช่อง ไม่ขยายอัตโนมัติ) สามารถกดปุ่ม <strong>“🧨 รื้อถอนตึก”</strong> เพื่อรื้อตึกอุตสาหกรรมหรือตึก Eco ได้โดยเสียค่าใช้จ่ายตามระดับตึก: <strong>Tier 1 = $1,000 • Tier 2 = $2,000 • Tier 3 = $3,000</strong> (สิ่งปลูกสร้างพิเศษ 🏛️ ไม่สามารถรื้อถอนได้)</li>
+        </ul>
+      </div>
+      <div class="guide-section" style="border-bottom:none; margin-bottom:0;">
+        <h4>⚠️ จุดเปลี่ยนวิกฤตคาร์บอน (Climate Hysteresis)</h4>
+        <ul>
+          <li><strong>ขั้น 2 (15,000–24,999 CO2):</strong> ทุกๆ <strong>+500 CO2</strong> จะลดอัตราเกิดประชากรลง <strong>-5 คน/รอบ</strong> และทุกๆ <strong>-500 CO2</strong> จะเพิ่ม <strong>+3 คน/รอบ</strong></li>
+          <li><strong>ขั้น 3 (25,000–26,999 CO2):</strong> ทุกๆ <strong>+500 CO2</strong> จะลดอัตราเกิดประชากรลง <strong>-10 คน/รอบ</strong> และทุกๆ <strong>-500 CO2</strong> จะเพิ่ม <strong>+6 คน/รอบ</strong></li>
+          <li><strong>ขั้น 4 (จบรอบที่ ≥ 27,000 CO2):</strong> ระบบนิเวศเสียหายถาวร <strong>หักคนเกิด -100 คน/รอบ ทันทีและไม่ได้คืน</strong> (เกิดผลครั้งเดียวต่อเกม ไม่หักซ้ำ) และช่วง ≥ 27,000 ทุกๆ <strong>+500 CO2</strong> ลดอัตราเกิด <strong>-15 คน/รอบ</strong> / ทุกๆ <strong>-500 CO2</strong> เพิ่ม <strong>+10 คน/รอบ</strong></li>
+          <li><strong>ขั้น 5 (ลด CO2 ต่ำกว่า 27,000 หลังเคยผ่านจุดวิกฤต):</strong> ช่วง 15,000–27,000 ทุกๆ <strong>-500 CO2</strong> จะเพิ่มอัตราเกิด <strong>+2 คน/รอบ</strong> แทนการฟื้นฟูของขั้น 2–3 (หาก CO2 เพิ่มขึ้นใหม่ในช่วง 15k–27k ยังถูกหักตามขั้น 2–3 และผลหักถาวร -100 คน/รอบ ยังคงอยู่)</li>
+        </ul>
+      </div>
+      <div style="display:flex; justify-content:flex-end; margin-top:14px;">
+        <button class="btn btn-primary" id="btn-ok-guide" type="button">เข้าใจแล้ว ลุยเลย!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fade Modal 4: End-of-Game Summary Report + SVG Chart -->
+  <div class="modal-backdrop" id="report-modal" role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h2 id="report-modal-title">📊 รายงานสรุปประวัติศาสตร์โลก</h2>
+        <button class="modal-close" id="btn-close-report" type="button" aria-label="ปิด">✕</button>
+      </div>
+      <div id="report-content"></div>
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:14px;">
+        <button class="btn btn-ghost" id="btn-inspect-board" type="button">ดูผังเมือง</button>
+        <button class="btn btn-primary" id="btn-play-again" type="button">🔄 เล่นใหม่อีกครั้ง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fade Modal 5: Emergency Loan Offer (Bankruptcy Lifeline) -->
+  <div class="modal-backdrop" id="emergency-loan-modal" role="dialog" aria-modal="true" aria-labelledby="emergency-loan-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="emergency-loan-modal-title">🚨 วิกฤตล้มละลาย — ข้อเสนอเงินกู้ฉุกเฉิน</h2>
+      </div>
+      <div id="emergency-loan-content"></div>
+    </div>
+  </div>
+
+  <script src="js/cards.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
