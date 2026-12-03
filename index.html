@@ -12,8 +12,136 @@
   />
   <link rel="stylesheet" href="css/style.css" />
 </head>
-<body data-weather="clean" data-season="spring">
+<body class="on-start-screen" data-weather="clean" data-season="spring">
   <div class="atmosphere-overlay" aria-hidden="true"></div>
+
+  <!-- Start / Title Screen (shown before starting the game) -->
+  <section class="start-screen" id="start-screen" aria-label="หน้าแรก Game of Earth">
+    <div class="start-container">
+      <div class="start-hero-card">
+        <!-- Left: Brand, Tagline, Actions & Season Preview -->
+        <div class="start-hero-copy">
+          <div class="start-eyebrow">
+            <span>🌍 BOARD GAME EDITION</span>
+            <span class="start-eyebrow-dot" aria-hidden="true">•</span>
+            <span>ENDLESS STRATEGY</span>
+          </div>
+
+          <h1 class="start-title">Game of Earth</h1>
+          <p class="start-subtitle">บริหารเมืองฝ่าวิกฤตภูมิอากาศ</p>
+
+          <p class="start-lead">
+            รับบทผู้นำองค์กรบริหารโลก ตั้งคณะรัฐบาล ก่อตั้งเมืองบนกระดาน <strong>6×6</strong>
+            รักษาสมดุลระหว่าง <strong>ประชากร</strong> <strong>เงินทุน</strong> และ
+            <strong>ก๊าซคาร์บอน (CO2)</strong> ผ่านทั้ง 4 ฤดูกาล เพื่อนำพามนุษยชาติให้อยู่รอดไปได้นานที่สุด
+          </p>
+
+          <!-- Active game resume banner (hidden until player pauses mid-game) -->
+          <div class="start-resume-banner" id="start-resume-banner" style="display:none;">
+            <span class="start-resume-dot" aria-hidden="true"></span>
+            <span id="start-resume-text">มีเกมที่กำลังดำเนินการอยู่</span>
+          </div>
+
+          <!-- Primary Action Buttons -->
+          <div class="start-actions">
+            <button class="btn btn-primary btn-start-hero" id="btn-resume-game" type="button" style="display:none;">
+              ▶️ เล่นเกมต่อ
+            </button>
+            <button class="btn btn-primary btn-start-hero" id="btn-start-game" type="button">
+              🚀 เริ่มเกม
+            </button>
+            <button class="btn btn-ghost btn-lg" id="btn-start-guide" type="button">
+              📖 คู่มือและกติกา
+            </button>
+          </div>
+
+          <!-- Best Record Strip (shown automatically if player has a saved record) -->
+          <div class="start-best-record" id="start-best-record" style="display:none;"></div>
+
+          <!-- Interactive 4-Season Atmosphere Switcher -->
+          <div class="start-season-bar" role="group" aria-label="เลือกบรรยากาศฤดูกาล">
+            <span class="start-season-label">บรรยากาศ 4 ฤดู:</span>
+            <div class="start-season-pills" id="start-season-pills">
+              <button class="start-season-btn active" type="button" data-preview-season="spring">🌸 ใบไม้ผลิ</button>
+              <button class="start-season-btn" type="button" data-preview-season="summer">☀️ ฤดูร้อน</button>
+              <button class="start-season-btn" type="button" data-preview-season="autumn">🍂 ใบไม้ร่วง</button>
+              <button class="start-season-btn" type="button" data-preview-season="winter">❄️ ฤดูหนาว</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Animated Tabletop Board Diorama -->
+        <div class="start-hero-visual" aria-label="ตัวอย่างกระดานเมือง Game of Earth">
+          <div class="start-diorama-shell">
+            <div class="start-diorama-top">
+              <div class="start-diorama-badge">🗺️ ผังเมืองจำลอง 6×6</div>
+              <div class="start-diorama-pill" id="start-diorama-season-tag">🌸 ฤดูใบไม้ผลิ • ท้องฟ้าแจ่มใส</div>
+            </div>
+
+            <div class="start-diorama-frame">
+              <div class="start-diorama-grid" id="start-diorama-grid"></div>
+            </div>
+
+            <div class="start-diorama-metrics">
+              <div class="start-metric-chip metric-pop">
+                <span class="start-metric-icon">👥</span>
+                <div>
+                  <div class="start-metric-label">ประชากร</div>
+                  <div class="start-metric-val">ขยายเมือง 3 Tier</div>
+                </div>
+              </div>
+              <div class="start-metric-chip metric-funds">
+                <span class="start-metric-icon">💰</span>
+                <div>
+                  <div class="start-metric-label">เงินทุน</div>
+                  <div class="start-metric-val">เริ่มต้น $500</div>
+                </div>
+              </div>
+              <div class="start-metric-chip metric-co2">
+                <span class="start-metric-icon">🌫️</span>
+                <div>
+                  <div class="start-metric-label">วิกฤต CO2</div>
+                  <div class="start-metric-val">จุดอันตราย 27k</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Key Highlights -->
+      <div class="start-features-grid" aria-label="จุดเด่นของเกม">
+        <article class="start-feature-card">
+          <div class="start-feature-icon">🏛️</div>
+          <div>
+            <h2 class="start-feature-title">ตั้งรัฐบาลและนโยบาย</h2>
+            <p class="start-feature-desc">เลือกประธานาธิบดี 4 คน, คุณสมบัติเริ่มต้น 6 อย่าง และการ์ดนโยบาย 12 ใบ</p>
+          </div>
+        </article>
+        <article class="start-feature-card">
+          <div class="start-feature-icon">🏗️</div>
+          <div>
+            <h2 class="start-feature-title">เมือง 6×6 &amp; สิ่งปลูกสร้างพิเศษ</h2>
+            <p class="start-feature-desc">สร้างตึกอุตสาหกรรมและ Eco สูงสุด 10 ชั้น พร้อมสิ่งปลูกสร้างพิเศษ 27 แห่ง</p>
+          </div>
+        </article>
+        <article class="start-feature-card">
+          <div class="start-feature-icon">🤝</div>
+          <div>
+            <h2 class="start-feature-title">ที่ปรึกษา 3 ฝ่าย &amp; เหตุการณ์</h2>
+            <p class="start-feature-desc">ตัดสินใจจากการ์ดข้อเสนอ 131 ใบ และรับมือการ์ดเหตุการณ์โลก 24 ใบ</p>
+          </div>
+        </article>
+        <article class="start-feature-card">
+          <div class="start-feature-icon">🌡️</div>
+          <div>
+            <h2 class="start-feature-title">ระบบสภาพภูมิอากาศ 5 ระดับ</h2>
+            <p class="start-feature-desc">คุมระดับ CO2 ไม่ให้ทะลุจุดวิกฤตถาวร 27,000 พร้อมเทคโนโลยีเมืองถาวร 3 ชิ้น</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
 
   <div class="app-shell">
     <!-- Top Header -->
@@ -59,6 +187,7 @@
       </div>
 
       <div class="topbar-actions">
+        <button class="btn btn-ghost" id="btn-back-home" type="button" title="กลับหน้าแรก (สามารถกดเล่นต่อได้)">🏠 หน้าแรก</button>
         <button class="btn btn-ghost" id="btn-open-guide" type="button">📖 คู่มือ</button>
         <button class="btn btn-ghost" id="btn-finish-game" type="button">📊 สรุปผล</button>
         <button class="btn btn-primary" id="btn-open-preset" type="button">🎲 เริ่มเกมใหม่</button>

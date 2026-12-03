@@ -3418,3 +3418,475 @@ body[data-weather="scarred"] .loan-status-rate {
   gap: 10px;
   flex-wrap: wrap;
 }
+
+/* ==========================================================================
+   Start / Title Screen (Pre-Play Landing Page)
+   ========================================================================== */
+
+body.on-start-screen .app-shell {
+  display: none;
+}
+
+.start-screen {
+  display: none;
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  padding: 28px 20px 36px;
+  align-items: center;
+  justify-content: center;
+}
+
+body.on-start-screen .start-screen {
+  display: flex;
+  animation: startScreenFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes startScreenFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+body:not(.on-start-screen) .app-shell {
+  animation: startScreenFadeIn 0.35s ease;
+}
+
+.start-container {
+  width: 100%;
+  max-width: 1120px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.start-hero-card {
+  display: grid;
+  grid-template-columns: 1.12fr 0.88fr;
+  gap: 28px;
+  align-items: center;
+  background: var(--surface);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  padding: 34px 36px;
+  box-shadow: var(--shadow-lg);
+}
+
+.start-hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.start-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--accent-emerald-soft);
+  color: #065f46;
+  border: 1px solid rgba(5, 150, 105, 0.28);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.start-eyebrow-dot {
+  opacity: 0.55;
+}
+
+.start-title {
+  margin: 0;
+  font-size: clamp(2.2rem, 4.2vw, 3.2rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  background: linear-gradient(135deg, #065f46 0%, #059669 48%, #0284c7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.start-subtitle {
+  margin: -6px 0 0;
+  font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.start-lead {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.65;
+  color: var(--text-muted);
+  max-width: 52ch;
+}
+
+.start-lead strong {
+  color: var(--text-main);
+}
+
+.start-resume-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px;
+  border-radius: 12px;
+  background: rgba(37, 99, 235, 0.1);
+  border: 1px solid rgba(37, 99, 235, 0.3);
+  color: #1d4ed8;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.start-resume-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2563eb;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.22);
+}
+
+.start-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.btn-start-hero {
+  padding: 14px 28px;
+  font-size: 1.06rem;
+  font-weight: 700;
+  border-radius: 16px;
+  box-shadow: 0 10px 24px rgba(5, 150, 105, 0.32);
+}
+
+.btn-start-hero:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px rgba(5, 150, 105, 0.42);
+}
+
+.start-best-record {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(254, 243, 199, 0.85), rgba(209, 250, 229, 0.65));
+  border: 1px solid rgba(217, 119, 6, 0.3);
+  color: #78350f;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.start-season-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  width: 100%;
+}
+
+.start-season-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.start-season-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.start-season-btn {
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+}
+
+.start-season-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--border-strong);
+  color: var(--text-main);
+}
+
+.start-season-btn.active {
+  background: var(--surface-solid);
+  color: var(--text-main);
+  border-color: var(--accent-emerald);
+  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.16);
+}
+
+/* --- Right Visual: Mini Living Tabletop Diorama --- */
+.start-hero-visual {
+  display: flex;
+  justify-content: center;
+}
+
+.start-diorama-shell {
+  width: 100%;
+  max-width: 420px;
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 16px;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.start-diorama-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.start-diorama-badge {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.start-diorama-pill {
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface-solid);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.start-diorama-frame {
+  background: var(--board-frame);
+  padding: 10px;
+  border-radius: 18px;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.14);
+  transition: background 0.6s ease;
+}
+
+.start-diorama-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  background: var(--board-inner);
+  padding: 10px;
+  border-radius: 12px;
+  transition: background 0.6s ease;
+}
+
+.start-diorama-tile {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  border: 2px solid var(--tile-empty-border);
+  background: var(--tile-empty);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.start-diorama-tile:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 16px rgba(15, 28, 24, 0.14);
+}
+
+.start-diorama-tile .tile-svg {
+  width: 72%;
+  height: 72%;
+}
+
+.start-diorama-tile.tile-eco {
+  background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);
+  border-color: #34d399;
+}
+
+.start-diorama-tile.tile-conventional {
+  background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%);
+  border-color: #94a3b8;
+}
+
+.start-diorama-tile.tile-special-citizen {
+  background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%);
+  border-color: #10b981;
+}
+
+.start-diorama-tile.tile-special-scientist {
+  background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+  border-color: #3b82f6;
+}
+
+.start-diorama-tile.tile-special-investor {
+  background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+  border-color: #f59e0b;
+}
+
+.start-diorama-tile.tile-empty-preview {
+  border-style: dashed;
+  border-color: var(--tile-empty-border);
+}
+
+.start-diorama-tag {
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-top: 1px;
+  max-width: 96%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.start-diorama-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.start-metric-chip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 9px;
+  border-radius: 12px;
+  background: var(--surface-solid);
+  border: 1px solid var(--border);
+}
+
+.start-metric-icon {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.start-metric-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.start-metric-val {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.2;
+}
+
+/* --- 4 Feature Highlight Cards --- */
+.start-features-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.start-feature-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--surface);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.start-feature-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.start-feature-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.start-feature-title {
+  margin: 0 0 4px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.start-feature-desc {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.48;
+  color: var(--text-muted);
+}
+
+/* Responsive Breakpoints for Start Screen */
+@media (max-width: 960px) {
+  .start-hero-card {
+    grid-template-columns: 1fr;
+    padding: 26px 24px;
+    gap: 22px;
+  }
+
+  .start-features-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .start-screen {
+    padding: 18px 14px 28px;
+  }
+
+  .start-hero-card {
+    padding: 20px 18px;
+    border-radius: 22px;
+  }
+
+  .start-actions {
+    width: 100%;
+  }
+
+  .start-actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .start-diorama-metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .start-features-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -6,6 +6,9 @@
 const engine = new GameEngine();
 let lastBuiltTileId = null;
 let highlightPickerAttention = false;
+let isOnStartScreen = true;
+let startPreviewSeason = 'spring';
+const BEST_RECORD_KEY = 'gameOfEarth_bestRecord_v1';
 let preGameSelection = {
   presidentId: null,
   traitId: null,
@@ -251,6 +254,9 @@ function formatSpecialBuildingStatsText(bStats) {
 
 function renderAll() {
   const s = engine.state;
+  if (!s) return;
+  updateBestRecordFromEngine();
+  if (isOnStartScreen) return;
   const weather = engine.getWeatherInfo();
 
   // 1. Update dynamic weather theme on <body>
@@ -2832,6 +2838,7 @@ function renderPreGameModal() {
           เลือกประธานาธิบดี 1 คน, คุณสมบัติเริ่มต้น 1 อย่าง และนโยบายเริ่มต้น 1 ใบ (วางลงช่องนโยบายทันที มีผลทุกรอบ) ก่อนลงมือก่อตั้งเมือง
         </p>
       </div>
+      <button class="btn btn-ghost btn-banner-sm" id="btn-pregame-back-home" type="button">← หน้าแรก</button>
     </div>
 
     <!-- Step 1: President -->
@@ -2995,6 +3002,13 @@ function renderPreGameModal() {
     });
   });
 
+  const backHomeBtn = document.getElementById('btn-pregame-back-home');
+  if (backHomeBtn) {
+    backHomeBtn.addEventListener('click', () => {
+      showStartScreen();
+    });
+  }
+
   const confirmBtn = document.getElementById('btn-confirm-pregame');
   if (confirmBtn) {
     confirmBtn.addEventListener('click', () => {
@@ -3099,9 +3113,186 @@ function renderEmergencyLoanModal() {
   openModal('emergency-loan-modal');
 }
 
+// --- Start / Title Screen & Best Record ---
+
+function loadBestRecord() {
+  try {
+    const raw = window.localStorage.getItem(BEST_RECORD_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : null;
+  } catch (err) {
+    return null;
+  }
+}
+
+function updateBestRecordFromEngine() {
+  const s = engine.state;
+  if (!s || s.round <= 0) return;
+  try {
+    const prev = loadBestRecord() || {
+      bestRounds: 0,
+      bestPop: 0,
+      bestCityName: '',
+      bestCityIcon: '',
+    };
+    const peakPop = engine.getPeakPopulation();
+    const peakCity = engine.getPeakCityLevel();
+    const next = {
+      bestRounds: Math.max(prev.bestRounds || 0, s.round || 0),
+      bestPop: Math.max(prev.bestPop || 0, peakPop || 0),
+      bestCityName: peakPop >= (prev.bestPop || 0) ? peakCity.name : prev.bestCityName,
+      bestCityIcon: peakPop >= (prev.bestPop || 0) ? peakCity.icon : prev.bestCityIcon,
+    };
+    if (
+      next.bestRounds !== prev.bestRounds ||
+      next.bestPop !== prev.bestPop ||
+      next.bestCityName !== prev.bestCityName
+    ) {
+      window.localStorage.setItem(BEST_RECORD_KEY, JSON.stringify(next));
+    }
+  } catch (err) {
+    // Ignore storage errors (private browsing / disabled storage)
+  }
+}
+
+function renderStartDiorama() {
+  const grid = document.getElementById('start-diorama-grid');
+  if (!grid) return;
+
+  const previewTiles = [
+    { coord: 'A1', type: 'eco', tier: 2, floors: 4, maxFloors: 6, tag: '🌿 Eco T2', cls: 'tile-eco', title: 'ตึก Eco Tier 2 (4 ชั้น)' },
+    { coord: 'B1', type: 'sb_city_park', tier: 1, floors: 1, maxFloors: 1, tag: '🌳 สวนกลางเมือง', cls: 'tile-special-citizen', title: 'สวนสาธารณะกลางเมือง (สิ่งปลูกสร้างพิเศษ)' },
+    { coord: 'C1', type: 'conventional', tier: 2, floors: 5, maxFloors: 7, tag: '🏭 อุตฯ T2', cls: 'tile-conventional', title: 'ตึกอุตสาหกรรม Tier 2 (5 ชั้น)' },
+    { coord: 'A2', type: 'sb_wind_farm', tier: 1, floors: 1, maxFloors: 1, tag: '🌀 กังหันลม', cls: 'tile-special-scientist', title: 'ฟาร์มกังหันลมผลิตไฟฟ้า (สิ่งปลูกสร้างพิเศษ)' },
+    { coord: 'B2', type: 'eco', tier: 3, floors: 7, maxFloors: 9, tag: '🌿 Eco T3', cls: 'tile-eco', title: 'ตึก Eco Tier 3 (7 ชั้น)' },
+    { coord: 'C2', type: 'sb_special_econ_zone', tier: 1, floors: 1, maxFloors: 1, tag: '🏢 เขตเศรษฐกิจ', cls: 'tile-special-investor', title: 'เขตเศรษฐกิจพิเศษ (สิ่งปลูกสร้างพิเศษ)' },
+    { coord: 'A3', type: 'conventional', tier: 1, floors: 2, maxFloors: 2, tag: '🏭 อุตฯ T1', cls: 'tile-conventional', title: 'ตึกอุตสาหกรรม Tier 1 (2 ชั้น)' },
+    { coord: 'B3', type: null, tag: 'พร้อมสร้าง', cls: 'tile-empty-preview', title: 'พื้นที่ว่างสำหรับขยายเมือง' },
+    { coord: 'C3', type: 'sb_dac_plant', tier: 1, floors: 1, maxFloors: 1, tag: '🌬️ ดักจับ CO2', cls: 'tile-special-scientist', title: 'โรงงานดักจับคาร์บอน DAC (สิ่งปลูกสร้างพิเศษ)' },
+  ];
+
+  grid.innerHTML = previewTiles
+    .map((tile, idx) => {
+      if (!tile.type) {
+        return `
+          <div class="start-diorama-tile ${tile.cls}" title="${tile.title}">
+            <span class="tile-coord">${tile.coord}</span>
+            <span class="tile-empty-plus" style="opacity:0.75; color:#059669; font-weight:700;">+</span>
+            <span class="start-diorama-tag" style="color:var(--text-muted);">${tile.tag}</span>
+          </div>
+        `;
+      }
+      return `
+        <div class="start-diorama-tile ${tile.cls}" title="${tile.title}">
+          <span class="tile-coord">${tile.coord}</span>
+          ${getBuildingSVG(tile.type, `start_${idx}`, tile.tier, tile.floors, tile.maxFloors)}
+          <span class="start-diorama-tag">${tile.tag}</span>
+        </div>
+      `;
+    })
+    .join('');
+}
+
+function setStartPreviewSeason(seasonId) {
+  const validSeason = (typeof SEASONS !== 'undefined' ? SEASONS : []).find((item) => item.id === seasonId);
+  startPreviewSeason = validSeason ? validSeason.id : 'spring';
+
+  if (isOnStartScreen) {
+    document.body.setAttribute('data-weather', 'clean');
+    document.body.setAttribute('data-season', startPreviewSeason);
+  }
+
+  document.querySelectorAll('[data-preview-season]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.previewSeason === startPreviewSeason);
+  });
+
+  const tagEl = document.getElementById('start-diorama-season-tag');
+  if (tagEl && validSeason) {
+    tagEl.textContent = `${validSeason.icon} ${validSeason.name} • ท้องฟ้าแจ่มใส`;
+  }
+}
+
+function updateStartScreenUI() {
+  const s = engine.state;
+  const hasActiveGame = Boolean(s && !s.gameOver && s.phase !== 'PRE_GAME');
+
+  const resumeBanner = document.getElementById('start-resume-banner');
+  const resumeText = document.getElementById('start-resume-text');
+  const resumeBtn = document.getElementById('btn-resume-game');
+  const startBtn = document.getElementById('btn-start-game');
+
+  if (hasActiveGame) {
+    const cal = engine.getCalendarInfo();
+    const cityLevel = engine.getCityLevel();
+    if (resumeBanner && resumeText) {
+      resumeBanner.style.display = 'inline-flex';
+      resumeText.textContent = `กำลังเล่นอยู่: ${cal.fullLabel} • ${cityLevel.icon} ${cityLevel.name} (ประชากร ${s.population.toLocaleString()} คน)`;
+    }
+    if (resumeBtn) {
+      resumeBtn.style.display = 'inline-flex';
+    }
+    if (startBtn) {
+      startBtn.className = 'btn btn-outline btn-lg';
+      startBtn.textContent = '🔄 เริ่มเกมใหม่';
+    }
+  } else {
+    if (resumeBanner) resumeBanner.style.display = 'none';
+    if (resumeBtn) resumeBtn.style.display = 'none';
+    if (startBtn) {
+      startBtn.className = 'btn btn-primary btn-start-hero';
+      startBtn.textContent = '🚀 เริ่มเกม';
+    }
+  }
+
+  const recordEl = document.getElementById('start-best-record');
+  if (recordEl) {
+    const best = loadBestRecord();
+    if (best && best.bestRounds > 0) {
+      recordEl.style.display = 'inline-flex';
+      recordEl.innerHTML = `
+        <span>🏆 สถิติสูงสุดของคุณ:</span>
+        <strong>อยู่รอด ${engine.formatDuration(best.bestRounds)}</strong>
+        <span>•</span>
+        <strong>ประชากรสูงสุด ${(best.bestPop || 0).toLocaleString()} คน</strong>
+        ${best.bestCityName ? `<span>(${best.bestCityIcon || '🏙️'} ${best.bestCityName})</span>` : ''}
+      `;
+    } else {
+      recordEl.style.display = 'none';
+    }
+  }
+}
+
+function showStartScreen() {
+  isOnStartScreen = true;
+  closeModal('pregame-modal');
+  closeModal('build-modal');
+  closeModal('report-modal');
+  closeModal('emergency-loan-modal');
+  document.body.classList.add('on-start-screen');
+  setStartPreviewSeason(startPreviewSeason);
+  updateStartScreenUI();
+  window.scrollTo({ top: 0, behavior: 'auto' });
+}
+
+function hideStartScreen() {
+  isOnStartScreen = false;
+  document.body.classList.remove('on-start-screen');
+}
+
+function resumeExistingGame() {
+  if (!engine.state || engine.state.gameOver || engine.state.phase === 'PRE_GAME') {
+    startNewGame('standard');
+    return;
+  }
+  hideStartScreen();
+  renderAll();
+}
+
 // --- Bootstrap & Event Listeners ---
 
 function startNewGame(presetId = 'standard') {
+  hideStartScreen();
   highlightPickerAttention = false;
   preGameSelection = {
     presidentId: null,
@@ -3117,6 +3308,27 @@ function startNewGame(presetId = 'standard') {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  // Start Screen controls
+  const startGameBtn = document.getElementById('btn-start-game');
+  if (startGameBtn) {
+    startGameBtn.addEventListener('click', () => startNewGame('standard'));
+  }
+  const resumeGameBtn = document.getElementById('btn-resume-game');
+  if (resumeGameBtn) {
+    resumeGameBtn.addEventListener('click', () => resumeExistingGame());
+  }
+  const startGuideBtn = document.getElementById('btn-start-guide');
+  if (startGuideBtn) {
+    startGuideBtn.addEventListener('click', () => openModal('guide-modal'));
+  }
+  const backHomeBtn = document.getElementById('btn-back-home');
+  if (backHomeBtn) {
+    backHomeBtn.addEventListener('click', () => showStartScreen());
+  }
+  document.querySelectorAll('[data-preview-season]').forEach((btn) => {
+    btn.addEventListener('click', () => setStartPreviewSeason(btn.dataset.previewSeason));
+  });
+
   // Restart & Summary buttons
   document.getElementById('btn-open-preset').addEventListener('click', () => startNewGame('standard'));
   document.getElementById('btn-finish-game').addEventListener('click', () => {
@@ -3177,6 +3389,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Start default Standard game right away
-  startNewGame('standard');
+  // Render Start / Title Screen before starting a game
+  renderStartDiorama();
+  showStartScreen();
 });
